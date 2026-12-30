@@ -1,0 +1,11 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist", "node_modules"],
+  "compilerOptions": {
+    // Astro's `strict` preset plus two extra guarantees used across the codebase:
+    // every indexed access is treated as possibly undefined, and unused locals are errors.
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true
+  }
+}

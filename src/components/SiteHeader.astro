@@ -1,0 +1,72 @@
+---
+/**
+ * Site header: brand link, primary navigation, language switcher and theme switcher.
+ * Works without JavaScript; on narrow screens the navigation wraps below the brand row.
+ */
+import { LOCALES, type Locale } from '../i18n/config.ts';
+import { localizePath, type RouteRef } from '../i18n/routing.ts';
+import { useTranslations } from '../i18n/translate.ts';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+import ThemeSwitcher from './ThemeSwitcher.astro';
+
+interface Props {
+  locale: Locale;
+  route: RouteRef;
+  availableLocales?: readonly Locale[];
+}
+
+const { locale, route, availableLocales = LOCALES } = Astro.props;
+const t = useTranslations(locale);
+const base = import.meta.env.BASE_URL;
+
+const links = [
+  { id: 'home', label: t('nav.home'), href: localizePath(base, locale, { route: 'home' }) },
+  {
+    id: 'products',
+    label: t('nav.products'),
+    href: localizePath(base, locale, { route: 'products' }),
+  },
+  { id: 'about', label: t('nav.about'), href: localizePath(base, locale, { route: 'about' }) },
+  {
+    id: 'contact',
+    label: t('nav.contact'),
+    href: localizePath(base, locale, { route: 'contact' }),
+  },
+] as const;
+
+/** `page` for an exact match, `location` when the current page lives inside a section. */
+function currentFor(id: string): 'page' | 'location' | undefined {
+  if (route.route === id) return 'page';
+  if (id === 'products' && route.route === 'product') return 'location';
+  return undefined;
+}
+---
+
+<header class="border-b border-border bg-surface">
+  <div class="container-page flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
+    <a href={links[0].href} class="font-semibold text-fg no-underline">
+      {t('site.name')}
+    </a>
+
+    <nav aria-label={t('nav.primary_label')} class="order-3 w-full sm:order-2 sm:w-auto sm:flex-1">
+      <ul class="flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
+        {links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={currentFor(link.id)}
+              class="inline-block py-1 text-fg no-underline hover:underline"
+            >
+              {link.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+
+    <div class="ms-auto flex items-center gap-4 sm:order-3">
+      <LanguageSwitcher locale={locale} route={route} availableLocales={availableLocales} />
+      <ThemeSwitcher locale={locale} />
+    </div>
+  </div>
+</header>

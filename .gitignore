@@ -1,0 +1,30 @@
+# Dependencies
+node_modules/
+
+# Astro build output and generated types
+dist/
+.astro/
+
+# TypeScript
+*.tsbuildinfo
+
+# Environment files (keep examples)
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Logs
+*.log
+pnpm-debug.log*
+npm-debug.log*
+
+# Certificates and private keys
+*.pem
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json

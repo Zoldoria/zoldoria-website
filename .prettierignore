@@ -1,0 +1,10 @@
+# Build output and caches
+dist/
+.astro/
+node_modules/
+
+# Package manager
+pnpm-lock.yaml
+
+# Generated local files
+*.tsbuildinfo

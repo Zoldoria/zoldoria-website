@@ -1,0 +1,5 @@
+# Zoldoria website (https://zoldoria.github.io/zoldoria-website/)
+User-agent: *
+Allow: /
+
+Sitemap: https://zoldoria.github.io/zoldoria-website/sitemap-index.xml

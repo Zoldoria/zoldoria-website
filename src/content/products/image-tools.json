@@ -1,0 +1,37 @@
+{
+  "id": "image-tools",
+  "status": "coming-soon",
+  "category": "image",
+  "content": {
+    "en": {
+      "name": "Zoldoria Image Tools",
+      "shortDescription": "An online image processing toolkit for resizing, converting, and compressing images.",
+      "fullDescription": "Zoldoria Image Tools is a focused, web-based toolkit for everyday image operations. Upload one or more images, resize them, convert them between supported formats, or compress them with adjustable quality, then preview the result against the original and download each file individually or all of them as a ZIP archive. It is designed as a dependable image utility rather than a full photo editor.",
+      "features": [
+        "Single and batch image upload",
+        "Resize images with clear dimension controls",
+        "Convert between supported image formats",
+        "Compress images with adjustable quality",
+        "Before/after preview of processed results",
+        "Individual downloads and batch ZIP export",
+        "Responsive interface with light and dark themes",
+        "Accessible, keyboard-friendly controls"
+      ]
+    },
+    "fa": {
+      "name": "Zoldoria Image Tools",
+      "shortDescription": "مجموعه‌ای آنلاین از ابزارهای پردازش تصویر برای تغییر اندازه، تبدیل قالب و فشرده‌سازی تصاویر.",
+      "fullDescription": "Zoldoria Image Tools یک ابزار وبِ متمرکز برای عملیات روزمره روی تصاویر است. یک یا چند تصویر را بارگذاری کنید، اندازه آن‌ها را تغییر دهید، آن‌ها را بین قالب‌های پشتیبانی‌شده تبدیل کنید یا با کیفیت قابل‌تنظیم فشرده کنید، سپس نتیجه را در کنار نسخه اصلی ببینید و هر فایل را جداگانه یا همه را به‌صورت یک آرشیو ZIP دانلود کنید. این محصول یک ابزار تصویر قابل‌اتکا است، نه یک ویرایشگر عکس کامل.",
+      "features": [
+        "بارگذاری تک‌عکسی و گروهی تصاویر",
+        "تغییر اندازه تصاویر با کنترل‌های روشن ابعاد",
+        "تبدیل بین قالب‌های تصویری پشتیبانی‌شده",
+        "فشرده‌سازی تصاویر با کیفیت قابل‌تنظیم",
+        "پیش‌نمایش قبل و بعد از پردازش",
+        "دانلود تک‌تک فایل‌ها یا همه به‌صورت ZIP",
+        "رابط واکنش‌گرا با پوسته روشن و تاریک",
+        "کنترل‌های دسترس‌پذیر و سازگار با صفحه‌کلید"
+      ]
+    }
+  }
+}

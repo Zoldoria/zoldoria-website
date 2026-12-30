@@ -1,0 +1,143 @@
+/*
+ * Global stylesheet: Tailwind CSS v4 + the (temporary) Zoldoria token bridge.
+ *
+ * Design-system integration: only `tokens.css` should need replacing. The `@theme inline`
+ * block maps semantic names to token variables; components use those semantic utilities
+ * (`bg-surface`, `text-fg-muted`, `border-border`, …) and never raw palette colors.
+ */
+@import 'tailwindcss';
+@import './tokens.css';
+
+/* Dark mode is class-driven: the theme scripts toggle `.dark` on <html>. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme inline {
+  --color-surface: var(--zw-color-surface);
+  --color-surface-muted: var(--zw-color-surface-muted);
+  --color-fg: var(--zw-color-fg);
+  --color-fg-muted: var(--zw-color-fg-muted);
+  --color-border: var(--zw-color-border);
+  --color-border-strong: var(--zw-color-border-strong);
+  --color-link: var(--zw-color-link);
+  --color-focus: var(--zw-color-focus);
+
+  --font-sans: var(--zw-font-sans);
+  --font-mono: var(--zw-font-mono);
+
+  --radius-sm: var(--zw-radius-sm);
+  --radius-md: var(--zw-radius-md);
+
+  --container-page: var(--zw-container-max);
+}
+
+@layer base {
+  html {
+    font-family: var(--zw-font-sans);
+    line-height: 1.6;
+    background-color: var(--zw-color-surface);
+    color: var(--zw-color-fg);
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    display: flex;
+    min-height: 100dvh;
+    flex-direction: column;
+    margin: 0;
+  }
+
+  main {
+    flex: 1 0 auto;
+  }
+
+  h1,
+  h2,
+  h3 {
+    line-height: 1.2;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  a {
+    color: var(--zw-color-link);
+    text-decoration-thickness: from-font;
+    text-underline-offset: 0.15em;
+  }
+
+  a:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  /* One visible focus style everywhere (WCAG 2.4.7 / 2.4.11). */
+  :focus-visible {
+    outline: 2px solid var(--zw-color-focus);
+    outline-offset: 2px;
+  }
+
+  /* <main> receives focus from the skip link; it is not interactive, so no ring is drawn. */
+  main:focus-visible {
+    outline: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}
+
+@layer components {
+  /* Page gutter; centers content and caps line length on wide screens. */
+  .container-page {
+    width: 100%;
+    max-width: var(--zw-container-max);
+    margin-inline: auto;
+    padding-inline: var(--zw-space-page);
+  }
+
+  /* Hidden until focused (keyboard users jump straight to the content). */
+  .skip-link {
+    position: absolute;
+    inset-inline-start: var(--zw-space-page);
+    top: -100%;
+    z-index: 100;
+    padding: 0.5rem 0.75rem;
+    border-radius: var(--zw-radius-sm);
+    background-color: var(--zw-color-surface);
+    color: var(--zw-color-fg);
+    border: 2px solid var(--zw-color-border-strong);
+  }
+
+  .skip-link:focus {
+    top: 0.5rem;
+  }
+
+  /* Call-to-action link. Temporary: replace with the design system's button component. */
+  .cta {
+    display: inline-block;
+    padding: 0.5rem 0.875rem;
+    border-radius: var(--zw-radius-sm);
+    border: 1px solid var(--zw-color-border-strong);
+    color: var(--zw-color-fg);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .cta:hover {
+    background-color: var(--zw-color-surface-muted);
+  }
+
+  /* Lifecycle badge (see ProductStatusBadge.astro); color semantics come with the design system. */
+  .status-badge {
+    display: inline-block;
+    padding: 0.125rem 0.5rem;
+    border-radius: 9999px;
+    border: 1px solid var(--zw-color-border-strong);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+}

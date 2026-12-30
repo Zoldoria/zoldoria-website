@@ -1,0 +1,40 @@
+---
+/**
+ * Product summary for listings. The title is the single link to the product page; the
+ * status badge makes the release state explicit next to the name.
+ */
+import type { Locale } from '../i18n/config.ts';
+import { localizePath } from '../i18n/routing.ts';
+import { dictionaries } from '../i18n/ui/index.ts';
+import { getLocalizedContent, type Product } from '../lib/products.ts';
+import ProductStatusBadge from './ProductStatusBadge.astro';
+
+interface Props {
+  product: Product;
+  locale: Locale;
+}
+
+const { product, locale } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const { content, fallbackFrom } = getLocalizedContent(product.data.content, locale);
+const contentLocale = fallbackFrom ?? locale;
+const categories = dictionaries[locale].category as Record<string, string>;
+const categoryLabel = categories[product.data.category] ?? product.data.category;
+const href = localizePath(base, locale, { route: 'product', slug: product.id });
+---
+
+<article
+  class="flex flex-col gap-3 rounded-md border border-border bg-surface p-5"
+  lang={contentLocale}
+>
+  <div class="flex flex-wrap items-center gap-3">
+    <h3 class="text-lg">
+      <a href={href} class="text-fg no-underline hover:underline">
+        {content.name}
+      </a>
+    </h3>
+    <ProductStatusBadge status={product.data.status} locale={locale} />
+  </div>
+  <p class="text-xs uppercase tracking-wide text-fg-muted">{categoryLabel}</p>
+  <p class="text-fg-muted">{content.shortDescription}</p>
+</article>
