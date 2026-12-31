@@ -1,0 +1,18 @@
+{
+  "name": "@zoldoria/design",
+  "version": "0.1.0",
+  "commit": "9807bc8cd2d8a58a2263f26750dac3b59b21248f",
+  "repository": "https://github.com/Zoldoria/zoldoria-design",
+  "exportedAt": "2026-12-31T20:01:30.764Z",
+  "files": {
+    "tokens.css": "c27c17fdfa2ba36d892eeca679e0b820d83e3e97eec2200e09a442dd0983b507",
+    "tailwind.css": "e832bae217f889b492e50765ecc5ce89c36b16802663dbd9b56ab676911ff3",
+    "fonts.css": "6a850d82dbab834cfdaedb553fb54ce92eecbbdc2a3af83b2382845aaa518996"
+  },
+  "fonts": {
+    "@fontsource-variable/bricolage-grotesque": "6.0.2",
+    "@fontsource-variable/hanken-grotesk": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/vazirmatn": "6.0.1"
+  }
+}
