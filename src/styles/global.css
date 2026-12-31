@@ -1,42 +1,78 @@
 /*
- * Global stylesheet: Tailwind CSS v4 + the (temporary) Zoldoria token bridge.
+ * Global stylesheet: Tailwind CSS v4 + the official Zoldoria design system.
  *
- * Design-system integration: only `tokens.css` should need replacing. The `@theme inline`
- * block maps semantic names to token variables; components use those semantic utilities
- * (`bg-surface`, `text-fg-muted`, `border-border`, …) and never raw palette colors.
+ * `src/design-system/` holds generated artifacts exported from `zoldoria-design` by
+ * `scripts/sync-design-system.mjs` (never edit them here):
+ *   tokens.css    every semantic token as a `--zld-*` custom property; light on :root,
+ *                 dark on `[data-theme="dark"]`, each with its own `color-scheme`
+ *   tailwind.css  the official `@theme inline` mapping (`bg-canvas`, `text-ink`,
+ *                 `border-line`, `shadow-overlay`, …) and shadcn/ui aliases
+ *   fonts.css     `@font-face` rules for the four official typefaces
+ *
+ * Everything below consumes semantic tokens only. Raw colors, font names and pixel
+ * literals for colors never appear in components or pages (`no-raw-values.test.ts`).
  */
 @import 'tailwindcss';
-@import './tokens.css';
+@import '../design-system/tokens.css';
+@import '../design-system/tailwind.css';
+@import '../design-system/fonts.css';
 
-/* Dark mode is class-driven: the theme scripts toggle `.dark` on <html>. */
-@custom-variant dark (&:where(.dark, .dark *));
+/* Dark mode is attribute-driven: `html[data-theme="dark"]` (see BaseLayout.astro). */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
+/* Roles the official mapping leaves unnamed but this site consumes. Aliases only. */
 @theme inline {
-  --color-surface: var(--zw-color-surface);
-  --color-surface-muted: var(--zw-color-surface-muted);
-  --color-fg: var(--zw-color-fg);
-  --color-fg-muted: var(--zw-color-fg-muted);
-  --color-border: var(--zw-color-border);
-  --color-border-strong: var(--zw-color-border-strong);
-  --color-link: var(--zw-color-link);
-  --color-focus: var(--zw-color-focus);
+  /*
+   * Upstream defect in @zoldoria/design 0.1.0 (templates/tailwind.css): `--color-link` points
+   * at `--zld-color-text-link`, which the token build never emits (the roles are
+   * `text.link.default` and `text.link.hover`). The generated export stays byte-identical, so
+   * the corrected alias lives here. `design-system.test.ts` tracks it and asks for removal
+   * once a refreshed export no longer references the broken token.
+   */
+  --color-link: var(--zld-color-text-link-default);
+  --color-brand: var(--zld-color-text-brand);
+  --color-topbar: var(--zld-color-bg-topbar);
+  --color-overlay: var(--zld-color-bg-overlay);
+  --color-accent-border: var(--zld-color-accent-border);
+  --color-on-rail: var(--zld-color-text-on-rail-default);
+  --color-on-rail-muted: var(--zld-color-text-on-rail-muted);
+  --color-line-on-rail: var(--zld-color-border-on-rail);
+  --font-farsi: var(--zld-font-family-farsi);
+  --container-prose: var(--zld-container-prose);
+  --container-content: var(--zld-container-content);
+  --container-wide: var(--zld-container-wide);
+}
 
-  --font-sans: var(--zw-font-sans);
-  --font-mono: var(--zw-font-mono);
+/*
+ * Script-independent typography switches. `--site-lh-extra` grows line heights and
+ * `--site-tracking-scale` removes tracking for Persian, as the design system's multilingual
+ * rules require. (`color-scheme` comes from the generated tokens.)
+ */
+:root {
+  --site-font-heading: var(--zld-font-family-display);
+  --site-font-body: var(--zld-font-family-sans);
+  --site-font-ui: var(--zld-font-family-sans);
+  --site-lh-extra: 0;
+  --site-tracking-scale: 1;
+}
 
-  --radius-sm: var(--zw-radius-sm);
-  --radius-md: var(--zw-radius-md);
-
-  --container-page: var(--zw-container-max);
+:lang(fa) {
+  --site-font-heading: var(--zld-font-family-farsi);
+  --site-font-body: var(--zld-font-family-farsi);
+  --site-font-ui: var(--zld-font-family-farsi);
+  --site-lh-extra: 0.2;
+  --site-tracking-scale: 0;
 }
 
 @layer base {
   html {
-    font-family: var(--zw-font-sans);
-    line-height: 1.6;
-    background-color: var(--zw-color-surface);
-    color: var(--zw-color-fg);
+    font-family: var(--site-font-body);
+    font-size: var(--zld-text-body-md-font-size);
+    line-height: calc(var(--zld-text-body-md-line-height) + var(--site-lh-extra));
+    background-color: var(--zld-color-bg-canvas);
+    color: var(--zld-color-text-default);
     -webkit-text-size-adjust: 100%;
+    -webkit-font-smoothing: antialiased;
   }
 
   body {
@@ -48,96 +84,603 @@
 
   main {
     flex: 1 0 auto;
+    /* `<main>` receives focus from the skip link; it is not interactive, so no ring is drawn. */
+    scroll-margin-top: calc(var(--zld-layout-topbar-height) + var(--zld-space-8));
+  }
+
+  main:focus-visible {
+    outline: none;
+  }
+
+  /* Type roles come from the tokens; headings never skip a level for styling. */
+  h1 {
+    @apply t-heading-1;
+  }
+
+  h2 {
+    @apply t-heading-2;
+  }
+
+  h3 {
+    @apply t-heading-3;
+  }
+
+  h4 {
+    @apply t-heading-4;
   }
 
   h1,
   h2,
-  h3 {
-    line-height: 1.2;
-    font-weight: 600;
+  h3,
+  h4 {
+    margin: 0;
+    color: var(--zld-color-text-default);
     text-wrap: balance;
   }
 
+  /* Links are colored; the underline appears on hover and is always on inside reading text. */
   a {
-    color: var(--zw-color-link);
-    text-decoration-thickness: from-font;
-    text-underline-offset: 0.15em;
+    color: var(--zld-color-text-link-default);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 3px;
+    transition:
+      color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard),
+      text-decoration-color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard);
   }
 
   a:hover {
-    text-decoration-thickness: 2px;
+    color: var(--zld-color-text-link-hover);
+    text-decoration-color: currentColor;
   }
 
-  /* One visible focus style everywhere (WCAG 2.4.7 / 2.4.11). */
+  ::selection {
+    background: var(--zld-color-bg-selection);
+  }
+
+  /* One visible focus style everywhere (WCAG 2.4.7 / 2.4.11): 2px ring, 2px offset. */
   :focus-visible {
-    outline: 2px solid var(--zw-color-focus);
+    outline: 2px solid var(--zld-color-focus-ring);
     outline-offset: 2px;
-  }
-
-  /* <main> receives focus from the skip link; it is not interactive, so no ring is drawn. */
-  main:focus-visible {
-    outline: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
-      animation: none !important;
-      transition: none !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
     }
   }
 }
 
+/* Type roles. Each class sets exactly the properties its token role defines. */
+@utility t-display {
+  font-family: var(--site-font-heading);
+  font-weight: var(--zld-text-display-font-weight);
+  font-size: var(--zld-text-display-font-size);
+  line-height: calc(var(--zld-text-display-line-height) + var(--site-lh-extra));
+  letter-spacing: calc(var(--zld-text-display-letter-spacing) * var(--site-tracking-scale));
+  font-optical-sizing: auto;
+}
+
+@utility t-heading-1 {
+  font-family: var(--site-font-heading);
+  font-weight: var(--zld-text-heading-1-font-weight);
+  font-size: var(--zld-text-heading-1-font-size);
+  line-height: calc(var(--zld-text-heading-1-line-height) + var(--site-lh-extra));
+  letter-spacing: calc(var(--zld-text-heading-1-letter-spacing) * var(--site-tracking-scale));
+  font-optical-sizing: auto;
+}
+
+@utility t-heading-2 {
+  font-family: var(--site-font-heading);
+  font-weight: var(--zld-text-heading-2-font-weight);
+  font-size: var(--zld-text-heading-2-font-size);
+  line-height: calc(var(--zld-text-heading-2-line-height) + var(--site-lh-extra));
+  letter-spacing: calc(var(--zld-text-heading-2-letter-spacing) * var(--site-tracking-scale));
+  font-optical-sizing: auto;
+}
+
+@utility t-heading-3 {
+  font-family: var(--site-font-body);
+  font-weight: var(--zld-text-heading-3-font-weight);
+  font-size: var(--zld-text-heading-3-font-size);
+  line-height: calc(var(--zld-text-heading-3-line-height) + var(--site-lh-extra));
+  letter-spacing: calc(var(--zld-text-heading-3-letter-spacing) * var(--site-tracking-scale));
+}
+
+@utility t-heading-4 {
+  font-family: var(--site-font-body);
+  font-weight: var(--zld-text-heading-4-font-weight);
+  font-size: var(--zld-text-heading-4-font-size);
+  line-height: calc(var(--zld-text-heading-4-line-height) + var(--site-lh-extra));
+  letter-spacing: calc(var(--zld-text-heading-4-letter-spacing) * var(--site-tracking-scale));
+}
+
+@utility t-title {
+  font-family: var(--site-font-body);
+  font-weight: var(--zld-text-title-font-weight);
+  font-size: var(--zld-text-title-font-size);
+  line-height: calc(var(--zld-text-title-line-height) + var(--site-lh-extra));
+  letter-spacing: calc(var(--zld-text-title-letter-spacing) * var(--site-tracking-scale));
+}
+
+@utility t-body-lg {
+  font-family: var(--site-font-body);
+  font-weight: var(--zld-text-body-lg-font-weight);
+  font-size: var(--zld-text-body-lg-font-size);
+  line-height: calc(var(--zld-text-body-lg-line-height) + var(--site-lh-extra));
+}
+
+@utility t-body-sm {
+  font-family: var(--site-font-body);
+  font-weight: var(--zld-text-body-sm-font-weight);
+  font-size: var(--zld-text-body-sm-font-size);
+  line-height: calc(var(--zld-text-body-sm-line-height) + var(--site-lh-extra));
+}
+
+@utility t-label {
+  font-family: var(--site-font-ui);
+  font-weight: var(--zld-text-label-font-weight);
+  font-size: var(--zld-text-label-font-size);
+  line-height: calc(var(--zld-text-label-line-height) + var(--site-lh-extra));
+}
+
+@utility t-caption {
+  font-family: var(--site-font-body);
+  font-weight: var(--zld-text-caption-font-weight);
+  font-size: var(--zld-text-caption-font-size);
+  line-height: calc(var(--zld-text-caption-line-height) + var(--site-lh-extra));
+}
+
+@utility t-muted {
+  color: var(--zld-color-text-muted);
+}
+
+@utility t-num {
+  font-variant-numeric: tabular-nums;
+}
+
 @layer components {
-  /* Page gutter; centers content and caps line length on wide screens. */
+  /* ---------- Layout ---------- */
   .container-page {
     width: 100%;
-    max-width: var(--zw-container-max);
+    max-width: var(--zld-container-content);
     margin-inline: auto;
-    padding-inline: var(--zw-space-page);
+    padding-inline: var(--zld-layout-page-gutter-mobile);
+  }
+
+  @media (min-width: 48rem) {
+    .container-page {
+      padding-inline: var(--zld-layout-page-gutter-tablet);
+    }
+  }
+
+  @media (min-width: 80rem) {
+    .container-page {
+      padding-inline: var(--zld-layout-page-gutter-desktop);
+    }
+  }
+
+  /* Page-section rhythm: 64px, 96px on wide screens. */
+  .section {
+    padding-block: var(--zld-layout-page-section);
+  }
+
+  @media (min-width: 64rem) {
+    .section {
+      padding-block: var(--zld-space-96);
+    }
+  }
+
+  /* Reading text: capped line length, prose leading, always-underlined links. */
+  .prose {
+    max-width: var(--zld-container-prose);
+    line-height: calc(var(--zld-font-line-height-prose) + var(--site-lh-extra));
+  }
+
+  .prose a {
+    text-decoration-color: currentColor;
   }
 
   /* Hidden until focused (keyboard users jump straight to the content). */
   .skip-link {
     position: absolute;
-    inset-inline-start: var(--zw-space-page);
+    inset-inline-start: var(--zld-layout-page-gutter-mobile);
     top: -100%;
-    z-index: 100;
-    padding: 0.5rem 0.75rem;
-    border-radius: var(--zw-radius-sm);
-    background-color: var(--zw-color-surface);
-    color: var(--zw-color-fg);
-    border: 2px solid var(--zw-color-border-strong);
+    z-index: var(--zld-depth-tooltip);
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--zld-control-height-lg);
+    padding: 0 var(--zld-control-padding-x-lg);
+    border: 1px solid var(--zld-color-border-strong);
+    border-radius: var(--zld-control-radius);
+    background: var(--zld-color-bg-surface);
+    color: var(--zld-color-text-default);
+    text-decoration: none;
   }
 
   .skip-link:focus {
-    top: 0.5rem;
+    top: var(--zld-space-8);
   }
 
-  /* Call-to-action link. Temporary: replace with the design system's button component. */
-  .cta {
-    display: inline-block;
-    padding: 0.5rem 0.875rem;
-    border-radius: var(--zw-radius-sm);
-    border: 1px solid var(--zw-color-border-strong);
-    color: var(--zw-color-fg);
+  /* ---------- Icons (24-unit grid, 1.75 stroke, inherit text color) ---------- */
+  .icon {
+    width: var(--zld-control-icon);
+    height: var(--zld-control-icon);
+    flex: none;
+    stroke: currentColor;
+    fill: none;
+    stroke-width: 1.75;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* ---------- Actions (see design system: components/actions.md) ---------- */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--zld-control-gap);
+    min-height: var(--zld-control-height-md);
+    padding: var(--zld-control-padding-y-md) var(--zld-control-padding-x-md);
+    border: 1px solid transparent;
+    border-radius: var(--zld-control-radius);
+    font-family: var(--site-font-ui);
+    font-size: var(--zld-text-label-font-size);
+    font-weight: var(--zld-text-label-font-weight);
+    line-height: 1;
     text-decoration: none;
-    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard),
+      border-color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard),
+      color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard),
+      box-shadow var(--zld-motion-duration-fast) var(--zld-motion-ease-standard);
   }
 
-  .cta:hover {
-    background-color: var(--zw-color-surface-muted);
+  .btn-lg {
+    min-height: var(--zld-control-height-lg);
+    padding: var(--zld-control-padding-y-lg) var(--zld-control-padding-x-lg);
+    font-size: var(--zld-text-body-md-font-size);
   }
 
-  /* Lifecycle badge (see ProductStatusBadge.astro); color semantics come with the design system. */
-  .status-badge {
-    display: inline-block;
-    padding: 0.125rem 0.5rem;
-    border-radius: 9999px;
-    border: 1px solid var(--zw-color-border-strong);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    line-height: 1.5;
+  .btn-primary {
+    background: var(--zld-color-action-primary-bg);
+    color: var(--zld-color-action-primary-text);
+    border-color: var(--zld-color-action-primary-border);
+  }
+
+  .btn-primary:hover {
+    background: var(--zld-color-action-primary-hover);
+  }
+
+  .btn-primary:active {
+    background: var(--zld-color-action-primary-active);
+  }
+
+  /* The signature: at night the lantern is lit and the primary action glows. By day it does not. */
+  [data-theme='dark'] .btn-primary:not(:disabled):not([aria-disabled='true']) {
+    box-shadow: var(--zld-elevation-lantern);
+  }
+
+  [data-theme='dark'] .btn-primary:not(:disabled):not([aria-disabled='true']):hover {
+    box-shadow:
+      var(--zld-elevation-lantern),
+      0 0 0 1px var(--zld-color-accent-border);
+  }
+
+  .btn-secondary {
+    background: var(--zld-color-action-secondary-bg);
+    color: var(--zld-color-action-secondary-text);
+    border-color: var(--zld-color-action-secondary-border);
+  }
+
+  .btn-secondary:hover {
+    background: var(--zld-color-action-secondary-hover);
+  }
+
+  .btn-secondary:active {
+    background: var(--zld-color-action-secondary-active);
+  }
+
+  .btn-quiet {
+    background: var(--zld-color-action-quiet-bg);
+    color: var(--zld-color-action-quiet-text);
+  }
+
+  .btn-quiet:hover {
+    background: var(--zld-color-action-quiet-hover);
+  }
+
+  .btn-quiet:active {
+    background: var(--zld-color-action-quiet-active);
+  }
+
+  /* Square icon button (theme switch). Needs an accessible name in the markup. */
+  .icon-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--zld-control-height-md);
+    height: var(--zld-control-height-md);
+    padding: 0;
+    border: 0;
+    border-radius: var(--zld-control-radius);
+    background: var(--zld-color-action-quiet-bg);
+    color: var(--zld-color-action-quiet-text);
+    cursor: pointer;
+    transition: background-color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard);
+  }
+
+  .icon-btn:hover {
+    background: var(--zld-color-action-quiet-hover);
+  }
+
+  .icon-btn:active {
+    background: var(--zld-color-action-quiet-active);
+  }
+
+  /* Touch layouts: every control reaches the 44px touch target. */
+  @media (pointer: coarse) {
+    .btn,
+    .icon-btn,
+    .nav-link {
+      min-height: var(--zld-size-target-touch);
+    }
+
+    .icon-btn {
+      width: var(--zld-size-target-touch);
+      height: var(--zld-size-target-touch);
+    }
+  }
+
+  /* The theme switch only exists when scripting is available to operate it. */
+  .theme-toggle {
+    display: none;
+  }
+
+  .js .theme-toggle {
+    display: inline-flex;
+  }
+
+  /* ---------- Navigation bar (components/navigation.md) ---------- */
+  .site-header {
+    position: relative;
+    z-index: var(--zld-depth-sticky);
+    background: var(--zld-color-bg-topbar);
+    border-bottom: 1px solid var(--zld-color-border-subtle);
+  }
+
+  @media (min-width: 64rem) {
+    .site-header {
+      position: sticky;
+      top: 0;
+    }
+  }
+
+  .nav-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--zld-control-height-md);
+    padding: 0 var(--zld-space-10);
+    border-radius: var(--zld-radius-sm);
+    color: var(--zld-color-text-muted);
+    font-family: var(--site-font-ui);
+    font-size: var(--zld-text-body-sm-font-size);
+    font-weight: var(--zld-font-weight-medium);
+    line-height: calc(var(--zld-text-body-sm-line-height) + var(--site-lh-extra));
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard),
+      color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard);
+  }
+
+  .nav-link:hover {
+    background: var(--zld-color-bg-hover);
+    color: var(--zld-color-text-default);
+  }
+
+  .nav-link[aria-current='page'],
+  .nav-link[aria-current='true'] {
+    background: var(--zld-color-bg-selected);
+    color: var(--zld-color-text-brand);
+  }
+
+  /* The wordmark: Bricolage Grotesque 700 in every language. */
+  .wordmark {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--zld-control-height-md);
+    color: var(--zld-color-text-default);
+    font-family: var(--zld-font-family-display);
+    font-size: var(--zld-text-body-lg-font-size);
+    font-weight: var(--zld-font-weight-bold);
+    letter-spacing: var(--zld-font-tracking-snug);
+    line-height: 1;
+    text-decoration: none;
+  }
+
+  /* ---------- Badge (components/actions.md). The word carries the meaning; color supports it. ---------- */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--zld-space-4);
+    min-height: 1.5rem;
+    padding: 0 var(--zld-space-8);
+    border: 1px solid transparent;
+    border-radius: var(--zld-radius-full);
+    font-family: var(--site-font-ui);
+    font-size: var(--zld-text-caption-font-size);
+    font-weight: var(--zld-font-weight-medium);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .badge-neutral {
+    background: var(--zld-color-bg-sunken);
+    color: var(--zld-color-text-muted);
+    border-color: var(--zld-color-border-subtle);
+  }
+
+  .badge-accent {
+    background: var(--zld-color-accent-soft);
+    color: var(--zld-color-accent-text);
+    border-color: var(--zld-color-accent-border);
+  }
+
+  .badge-info {
+    background: var(--zld-color-feedback-info-bg);
+    color: var(--zld-color-feedback-info-text);
+    border-color: var(--zld-color-feedback-info-border);
+  }
+
+  .badge-success {
+    background: var(--zld-color-feedback-success-bg);
+    color: var(--zld-color-feedback-success-text);
+    border-color: var(--zld-color-feedback-success-border);
+  }
+
+  .badge-warning {
+    background: var(--zld-color-feedback-warning-bg);
+    color: var(--zld-color-feedback-warning-text);
+    border-color: var(--zld-color-feedback-warning-border);
+  }
+
+  /* ---------- Card (components/navigation.md) ---------- */
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zld-layout-card-gap);
+    padding: var(--zld-layout-card-padding-mobile);
+    background: var(--zld-color-bg-surface);
+    border: 1px solid var(--zld-color-border-default);
+    border-radius: var(--zld-radius-lg);
+  }
+
+  @media (min-width: 48rem) {
+    .card {
+      padding: var(--zld-layout-card-padding-default);
+    }
+  }
+
+  .card-interactive {
+    transition:
+      border-color var(--zld-motion-duration-feedback) var(--zld-motion-ease-standard),
+      box-shadow var(--zld-motion-duration-fast) var(--zld-motion-ease-standard);
+  }
+
+  .card-interactive:has(a:hover),
+  .card-interactive:focus-within {
+    border-color: var(--zld-color-border-strong);
+    box-shadow: var(--zld-elevation-1);
+  }
+
+  /* ---------- Alert in flow (components/overlays.md): notices and unreleased-product notes ---------- */
+  .alert {
+    display: flex;
+    gap: var(--zld-space-12);
+    padding: var(--zld-space-12) var(--zld-space-16);
+    border: 1px solid var(--zld-color-feedback-info-border);
+    border-radius: var(--zld-radius-md);
+    background: var(--zld-color-feedback-info-bg);
+    color: var(--zld-color-text-default);
+    font-size: var(--zld-text-body-sm-font-size);
+    line-height: calc(var(--zld-text-body-sm-line-height) + var(--site-lh-extra));
+  }
+
+  .alert > .icon {
+    width: var(--zld-size-icon-md);
+    height: var(--zld-size-icon-md);
+    margin-top: var(--zld-space-2);
+    color: var(--zld-color-feedback-info-text);
+  }
+
+  .alert__body {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .alert__title {
+    color: var(--zld-color-feedback-info-text);
+    font-weight: var(--zld-font-weight-semibold);
+  }
+
+  /* ---------- Definition rows (principle and detail lists) ---------- */
+  .detail-list {
+    display: grid;
+    gap: var(--zld-layout-grid-gap);
+  }
+
+  @media (min-width: 48rem) {
+    .detail-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .detail-list > div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--zld-space-4);
+  }
+
+  .detail-list dt {
+    color: var(--zld-color-text-default);
+    font-weight: var(--zld-font-weight-semibold);
+  }
+
+  .detail-list dd {
+    margin: 0;
+    color: var(--zld-color-text-muted);
+  }
+
+  /* Product imagery area (`ProductVisual.astro`): the rail surface hosts the lockup until
+     approved product artwork exists. Decorative and non-interactive. */
+  .product-visual {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--zld-space-8) var(--zld-space-12);
+    padding: var(--zld-space-24) var(--zld-space-32);
+    background: var(--zld-color-bg-rail);
+    border-radius: var(--zld-radius-lg);
+  }
+
+  /* Feature list: a check icon in brand color leads every item. */
+  .feature-list {
+    display: grid;
+    gap: var(--zld-space-12);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 48rem) {
+    .feature-list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .feature-list > li {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--zld-space-8);
+  }
+
+  .feature-list .icon {
+    /* Centers the 20px icon on the first body line (line height minus icon height, halved). */
+    margin-top: calc(
+      (
+          var(--zld-text-body-md-line-height) * var(--zld-text-body-md-font-size) -
+            var(--zld-control-icon)
+        ) /
+        2
+    );
+    color: var(--zld-color-text-brand);
   }
 }
