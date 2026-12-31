@@ -1,11 +1,13 @@
 ---
 /**
- * Theme switcher. A plain button whose accessible name (and icon) always describes the
- * action it will perform. The inline script in `BaseLayout.astro` wires it up; without
- * JavaScript the button is inert and the site stays on the light theme.
+ * Theme switch: the design system's quiet icon button at the end of the top bar. Its accessible
+ * name names the theme it will switch to, and the icon mirrors the applied theme (moon while
+ * light, sun while dark). The inline scripts in `BaseLayout.astro` apply and persist the theme.
+ * Without JavaScript the button is not shown, so no inert control is ever presented.
  */
 import type { Locale } from '../i18n/config.ts';
 import { useTranslations } from '../i18n/translate.ts';
+import Icon from './Icon.astro';
 
 interface Props {
   locale: Locale;
@@ -13,43 +15,18 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+// Without scripting the page stays on the light theme, so the server-rendered name is "to dark".
+const initialLabel = t('theme.to_dark');
 ---
 
 <button
   type="button"
+  class="icon-btn theme-toggle"
   data-theme-toggle
   data-label-to-dark={t('theme.to_dark')}
   data-label-to-light={t('theme.to_light')}
-  class="inline-flex items-center justify-center rounded-sm border border-border-strong bg-surface p-2 text-fg hover:bg-surface-muted"
+  aria-label={initialLabel}
 >
-  <!-- Moon: shown in the light theme, meaning "switch to dark". -->
-  <svg
-    class="h-5 w-5 dark:hidden"
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-  </svg>
-  <!-- Sun: shown in the dark theme, meaning "switch to light". -->
-  <svg
-    class="hidden h-5 w-5 dark:block"
-    aria-hidden="true"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-  >
-    <circle cx="12" cy="12" r="4"></circle>
-    <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"></path>
-  </svg>
-  <span data-theme-toggle-label class="sr-only">
-    {t('theme.to_dark')}
-  </span>
+  <Icon name="moon" class="icon dark:hidden" />
+  <Icon name="sun" class="icon hidden dark:block" />
 </button>

@@ -1,10 +1,13 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 import ProductCard from '../../components/ProductCard.astro';
+import SectionHeading from '../../components/SectionHeading.astro';
 import { LOCALES, assertLocale } from '../../i18n/config.ts';
 import { localizePath, type RouteRef } from '../../i18n/routing.ts';
 import { useTranslations } from '../../i18n/translate.ts';
+import { SITE } from '../../config/site.ts';
 import { sortProducts } from '../../lib/products.ts';
 
 export function getStaticPaths() {
@@ -17,6 +20,9 @@ const base = import.meta.env.BASE_URL;
 const route: RouteRef = { route: 'home' };
 const products = sortProducts(await getCollection('products'));
 const principleIds = ['focused', 'privacy', 'quality', 'accessible'] as const;
+const productsHref = localizePath(base, locale, { route: 'products' });
+const aboutHref = localizePath(base, locale, { route: 'about' });
+const contactHref = localizePath(base, locale, { route: 'contact' });
 ---
 
 <BaseLayout
@@ -25,31 +31,35 @@ const principleIds = ['focused', 'privacy', 'quality', 'accessible'] as const;
   description={t('home.meta.description')}
   route={route}
 >
-  <section class="container-page py-16 sm:py-24">
-    <p class="text-sm font-medium tracking-wide text-fg-muted">{t('home.hero.eyebrow')}</p>
-    <h1 class="mt-3 max-w-2xl text-4xl sm:text-5xl">{t('home.hero.title')}</h1>
-    <p class="mt-5 max-w-2xl text-lg text-fg-muted">{t('home.hero.description')}</p>
-    <div class="mt-8 flex flex-wrap gap-3">
-      <a class="cta" href={localizePath(base, locale, { route: 'products' })}>
-        {t('home.hero.cta_products')}
-      </a>
-      <a class="cta" href={localizePath(base, locale, { route: 'about' })}>
-        {t('home.hero.cta_about')}
-      </a>
+  <!-- Hero: brand introduction, value proposition and the page's single primary action. -->
+  <section class="border-b border-line-subtle bg-surface" aria-labelledby="hero-title">
+    <div class="container-page flex flex-col gap-4 py-12 lg:py-24">
+      <span class="badge badge-accent self-start">{t('home.hero.eyebrow')}</span>
+      <h1 id="hero-title" class="t-heading-1 max-w-prose lg:t-display">
+        {t('home.hero.title')}
+      </h1>
+      <p class="t-body-lg t-muted max-w-prose">{t('home.hero.description')}</p>
+      <div class="flex flex-wrap gap-2">
+        <a class="btn btn-primary btn-lg" href={productsHref}>
+          {t('home.hero.cta_products')}
+        </a>
+        <a class="btn btn-secondary btn-lg" href={aboutHref}>
+          {t('home.hero.cta_about')}
+        </a>
+      </div>
     </div>
   </section>
 
-  <section class="border-y border-border bg-surface-muted" aria-labelledby="products-heading">
-    <div class="container-page py-14">
-      <div class="flex flex-wrap items-baseline justify-between gap-4">
-        <h2 id="products-heading" class="text-2xl">
-          {t('home.products.title')}
-        </h2>
-        <a href={localizePath(base, locale, { route: 'products' })}>{t('home.products.cta_all')}</a>
-      </div>
-      <p class="mt-2 max-w-2xl text-fg-muted">{t('home.products.description')}</p>
+  <!-- Product highlights -->
+  <section class="section" aria-labelledby="products-heading">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading
+        id="products-heading"
+        title={t('home.products.title')}
+        description={t('home.products.description')}
+      />
       {products.length > 0 ? (
-        <ul class="mt-8 grid list-none gap-4 p-0 sm:grid-cols-2">
+        <ul class="grid list-none gap-6 p-0 sm:grid-cols-2">
           {products.map((product) => (
             <li>
               <ProductCard product={product} locale={locale} />
@@ -57,23 +67,71 @@ const principleIds = ['focused', 'privacy', 'quality', 'accessible'] as const;
           ))}
         </ul>
       ) : (
-        <p class="mt-8 text-fg-muted">{t('products.empty')}</p>
+        <p class="t-body-lg t-muted">{t('products.empty')}</p>
       )}
+      <div>
+        <a class="btn btn-secondary" href={productsHref}>
+          {t('home.products.cta_all')}
+        </a>
+      </div>
     </div>
   </section>
 
-  <section class="container-page py-14" aria-labelledby="principles-heading">
-    <h2 id="principles-heading" class="text-2xl">
-      {t('home.principles.title')}
-    </h2>
-    <p class="mt-2 text-fg-muted">{t('home.principles.description')}</p>
-    <dl class="mt-8 grid gap-6 sm:grid-cols-2">
-      {principleIds.map((id) => (
-        <div>
-          <dt class="font-semibold">{t(`home.principles.items.${id}.title`)}</dt>
-          <dd class="mt-1 text-fg-muted">{t(`home.principles.items.${id}.text`)}</dd>
+  <!-- Ecosystem introduction -->
+  <section class="border-y border-line-subtle bg-surface" aria-labelledby="ecosystem-heading">
+    <div class="container-page flex flex-col gap-4 py-12 lg:py-16">
+      <SectionHeading
+        id="ecosystem-heading"
+        title={t('about.ecosystem_title')}
+        description={t('about.ecosystem')}
+      />
+      <div>
+        <a class="btn btn-quiet -ms-4" href={aboutHref}>
+          {t('home.hero.cta_about')}
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Philosophy -->
+  <section class="section" aria-labelledby="principles-heading">
+    <div class="container-page flex flex-col gap-6">
+      <SectionHeading
+        id="principles-heading"
+        title={t('home.principles.title')}
+        description={t('home.principles.description')}
+      />
+      <dl class="detail-list m-0">
+        {principleIds.map((id) => (
+          <div>
+            <dt class="t-heading-4">{t(`home.principles.items.${id}.title`)}</dt>
+            <dd class="t-body-sm">{t(`home.principles.items.${id}.text`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  </section>
+
+  <!-- Closing call to action: the one public channel that exists today. -->
+  <section class="pb-6 lg:pb-8" aria-labelledby="cta-heading">
+    <div class="container-page">
+      <div class="card gap-6 py-12">
+        <div class="flex flex-col gap-2">
+          <h2 id="cta-heading" class="t-heading-2 max-w-prose">
+            {t('contact.github_title')}
+          </h2>
+          <p class="t-body-lg t-muted max-w-prose">{t('contact.github_text')}</p>
         </div>
-      ))}
-    </dl>
+        <div class="flex flex-wrap gap-2">
+          <a class="btn btn-primary" href={SITE.githubOrganization}>
+            {t('footer.github')}
+            <Icon name="arrow-up-right" />
+          </a>
+          <a class="btn btn-secondary" href={contactHref}>
+            {t('nav.contact')}
+          </a>
+        </div>
+      </div>
+    </div>
   </section>
 </BaseLayout>

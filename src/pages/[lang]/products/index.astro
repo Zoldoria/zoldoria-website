@@ -23,22 +23,29 @@ const products = sortProducts(await getCollection('products'));
   description={t('products.meta.description')}
   route={route}
 >
-  <section class="container-page py-14">
-    <h1 class="text-3xl sm:text-4xl">{t('products.title')}</h1>
-    <p class="mt-3 max-w-2xl text-lg text-fg-muted">{t('products.description')}</p>
-    <p class="mt-2 text-sm text-fg-muted">
-      {translateCount(locale, 'products.count.one', 'products.count.other', products.length)}
-    </p>
-    {products.length > 0 ? (
-      <ul class="mt-10 grid list-none gap-4 p-0 sm:grid-cols-2">
-        {products.map((product) => (
-          <li>
-            <ProductCard product={product} locale={locale} />
-          </li>
-        ))}
-      </ul>
-    ) : (
-      <p class="mt-10 text-fg-muted">{t('products.empty')}</p>
-    )}
-  </section>
+  <div class="section">
+    <div class="container-page flex flex-col gap-6">
+      <header class="flex flex-col gap-3">
+        <h1>{t('products.title')}</h1>
+        <p class="t-body-lg t-muted max-w-prose">{t('products.description')}</p>
+        <p class="t-caption t-muted t-num">
+          {translateCount(locale, 'products.count.one', 'products.count.other', products.length)}
+        </p>
+      </header>
+
+      {products.length > 0 ? (
+        <ul class="grid list-none gap-6 p-0 sm:grid-cols-2">
+          {products.map((product) => (
+            <li>
+              <ProductCard product={product} locale={locale} />
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <div class="card items-start">
+          <p class="t-body-lg t-muted">{t('products.empty')}</p>
+        </div>
+      )}
+    </div>
+  </div>
 </BaseLayout>

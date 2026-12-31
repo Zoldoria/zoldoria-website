@@ -1,9 +1,9 @@
 ---
 /**
- * Product summary for listings. The title is the single link to the product page; the
- * status badge makes the release state explicit next to the name.
+ * Product summary for listings: a design-system card whose title is the single link to the
+ * product page. The status badge makes the release state explicit next to the name.
  */
-import type { Locale } from '../i18n/config.ts';
+import { LOCALE_META, type Locale } from '../i18n/config.ts';
 import { localizePath } from '../i18n/routing.ts';
 import { dictionaries } from '../i18n/ui/index.ts';
 import { getLocalizedContent, type Product } from '../lib/products.ts';
@@ -23,18 +23,15 @@ const categoryLabel = categories[product.data.category] ?? product.data.category
 const href = localizePath(base, locale, { route: 'product', slug: product.id });
 ---
 
-<article
-  class="flex flex-col gap-3 rounded-md border border-border bg-surface p-5"
-  lang={contentLocale}
->
-  <div class="flex flex-wrap items-center gap-3">
-    <h3 class="text-lg">
-      <a href={href} class="text-fg no-underline hover:underline">
+<article class="card card-interactive h-full" lang={LOCALE_META[contentLocale].htmlLang}>
+  <div class="flex flex-wrap items-center gap-2">
+    <h3 class="t-heading-4 m-0 min-w-0">
+      <a href={href} class="text-ink no-underline hover:underline">
         {content.name}
       </a>
     </h3>
     <ProductStatusBadge status={product.data.status} locale={locale} />
   </div>
-  <p class="text-xs uppercase tracking-wide text-fg-muted">{categoryLabel}</p>
-  <p class="text-fg-muted">{content.shortDescription}</p>
+  <p class="t-caption t-muted">{categoryLabel}</p>
+  <p class="t-body-sm t-muted">{content.shortDescription}</p>
 </article>

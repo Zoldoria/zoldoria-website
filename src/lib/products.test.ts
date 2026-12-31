@@ -4,7 +4,13 @@ import test from 'node:test';
 import { getLocalizedContent, getProductUrl, sortProducts, type Product } from './products.ts';
 import type { ProductData } from '../content/products.schema.ts';
 import type { ProductStatus } from './product-status.ts';
-import { PRODUCT_STATUS_RANK, PRODUCT_STATUSES, isReleased } from './product-status.ts';
+import {
+  PRODUCT_STATUS_RANK,
+  PRODUCT_STATUS_TONE,
+  PRODUCT_STATUS_TONES,
+  PRODUCT_STATUSES,
+  isReleased,
+} from './product-status.ts';
 
 function makeProduct(id: string, status: ProductStatus, url?: string): Product {
   const content = {
@@ -75,4 +81,14 @@ test('localized content is returned per locale with fallback to the default loca
   assert.equal(fallback.content.fullDescription, 'Full.');
 
   assert.throws(() => getLocalizedContent({}, 'fa'), /No product content/);
+});
+
+test('every lifecycle status maps to a defined badge tone that never repeats a meaning', () => {
+  for (const status of PRODUCT_STATUSES) {
+    assert.ok(PRODUCT_STATUS_TONES.includes(PRODUCT_STATUS_TONE[status]), `${status} has no tone`);
+  }
+  // Released and discontinued must never look alike: one is an achievement, the other neutral.
+  assert.notEqual(PRODUCT_STATUS_TONE.available, PRODUCT_STATUS_TONE.discontinued);
+  assert.equal(PRODUCT_STATUS_TONE.available, 'success');
+  assert.equal(PRODUCT_STATUS_TONE.discontinued, 'neutral');
 });

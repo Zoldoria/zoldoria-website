@@ -22,23 +22,32 @@ const fa = LOCALE_META.fa;
   route={route}
   noindex
 >
-  <section class="container-page py-16">
-    <h1 class="text-3xl sm:text-4xl">{t('notFound.title')}</h1>
-    <p class="mt-4 text-lg text-fg-muted">{t('notFound.description')}</p>
-    <p class="mt-6">
-      <a class="cta" href={localizePath(base, DEFAULT_LOCALE, route)}>
-        {t('notFound.go_home')}
-      </a>
-    </p>
+  <div class="section">
+    <div class="container-page flex flex-col gap-6">
+      <section class="flex flex-col gap-3 max-w-prose" aria-labelledby="not-found-en">
+        <h1 id="not-found-en">{t('notFound.title')}</h1>
+        <p class="t-body-lg t-muted">{t('notFound.description')}</p>
+        <div>
+          <a class="btn btn-primary" href={localizePath(base, DEFAULT_LOCALE, route)}>
+            {t('notFound.go_home')}
+          </a>
+        </div>
+      </section>
 
-    <div class="mt-12 max-w-2xl border-t border-border pt-8" lang={fa.htmlLang} dir={fa.dir}>
-      <h2 class="text-2xl">{tFa('notFound.title')}</h2>
-      <p class="mt-4 text-fg-muted">{tFa('notFound.description')}</p>
-      <p class="mt-6">
-        <a class="cta" href={localizePath(base, 'fa', route)}>
-          {tFa('notFound.go_home')}
-        </a>
-      </p>
+      <section
+        class="flex flex-col gap-3 border-t border-line-subtle pt-6 max-w-prose"
+        lang={fa.htmlLang}
+        dir={fa.dir}
+        aria-labelledby="not-found-fa"
+      >
+        <h2 id="not-found-fa">{tFa('notFound.title')}</h2>
+        <p class="t-body-lg t-muted">{tFa('notFound.description')}</p>
+        <div>
+          <a class="btn btn-secondary" href={localizePath(base, 'fa', route)}>
+            {tFa('notFound.go_home')}
+          </a>
+        </div>
+      </section>
     </div>
-  </section>
+  </div>
 </BaseLayout>

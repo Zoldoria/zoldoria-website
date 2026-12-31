@@ -1,4 +1,9 @@
 ---
+/**
+ * Site footer: the wordmark with the tagline, the secondary navigation and the copyright line.
+ * Only real channels appear here (the GitHub organization); no social links or contact details
+ * are invented.
+ */
 import type { Locale } from '../i18n/config.ts';
 import { localizePath } from '../i18n/routing.ts';
 import { useTranslations } from '../i18n/translate.ts';
@@ -21,12 +26,15 @@ const links = [
 ] as const;
 ---
 
-<footer class="mt-16 border-t border-border bg-surface-muted">
-  <div class="container-page flex flex-col gap-6 py-8 text-sm text-fg-muted">
-    <p>{t('footer.tagline')}</p>
+<footer class="border-t border-line-subtle bg-surface">
+  <div class="container-page flex flex-col gap-6 py-12 md:flex-row md:items-start md:justify-between">
+    <div class="flex flex-col gap-2">
+      <span class="wordmark">{t('site.name')}</span>
+      <p class="t-body-sm t-muted">{t('footer.tagline')}</p>
+    </div>
 
     <nav aria-label={t('footer.nav_label')}>
-      <ul class="flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
+      <ul class="flex flex-wrap gap-x-4 gap-y-1 t-body-sm">
         {links.map((link) => (
           <li>
             <a href={link.href}>{link.label}</a>
@@ -34,7 +42,9 @@ const links = [
         ))}
       </ul>
     </nav>
+  </div>
 
-    <p>{t('footer.copyright', { year })}</p>
+  <div class="container-page border-t border-line-subtle py-4 t-caption t-muted">
+    {t('footer.copyright', { year })}
   </div>
 </footer>

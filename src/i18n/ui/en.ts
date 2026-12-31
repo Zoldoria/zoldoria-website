@@ -92,6 +92,7 @@ const en = {
       title: '{name} — Zoldoria',
     },
     features_title: 'Features',
+    details_title: 'Details',
     status_label: 'Status',
     category_label: 'Category',
     unreleased_note:
