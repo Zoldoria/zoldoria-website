@@ -8,3 +8,7 @@ pnpm-lock.yaml
 
 # Generated local files
 *.tsbuildinfo
+
+# Generated design-system export: must stay byte-identical to the design build (see scripts/sync-design-system.mjs)
+src/design-system/*.css
+src/design-system/manifest.json
