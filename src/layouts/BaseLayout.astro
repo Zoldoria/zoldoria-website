@@ -1,9 +1,12 @@
 ---
 /**
- * Base layout: HTML shell with correct `lang`/`dir`, metadata, header, main landmark,
- * footer, skip link and the two small inline scripts that implement the theme switcher.
- * All `<script>` tags are inline on purpose: the only JavaScript on the site is theme
- * handling, and inlining avoids extra requests and a flash of the wrong theme.
+ * Base layout: HTML shell with correct `lang`/`dir`, metadata, header, main landmark, footer,
+ * skip link and the two small inline scripts that implement the design system's theming.
+ *
+ * Theme mechanism (`zoldoria-design`, patterns/theming.md): `html[data-theme="light"|"dark"]`.
+ * The choice is stored under `zld-theme`; without a stored choice the system preference applies
+ * and is followed live. Both scripts are inline on purpose: the first must run before the
+ * stylesheet paints, and they are the only JavaScript on the site.
  */
 import '../styles/global.css';
 import Head from '../components/Head.astro';
@@ -48,17 +51,27 @@ const meta = LOCALE_META[locale];
       availableLocales={availableLocales}
       noindex={noindex}
     />
-    <!-- Applies the stored (or system) theme before first paint to avoid a flash. -->
+    <!-- Applies the stored (or system) theme before first paint to avoid a flash of the wrong theme. -->
     <script is:inline>
       (function () {
+        let stored = null;
         try {
-          const stored = localStorage.getItem('zoldoria-theme');
-          const dark = stored
-            ? stored === 'dark'
-            : window.matchMedia('(prefers-color-scheme: dark)').matches;
-          document.documentElement.classList.toggle('dark', dark);
+          stored = localStorage.getItem('zld-theme');
         } catch {
-          /* Storage can be unavailable (private mode); the theme simply stays light. */
+          /* Storage can be unavailable (private mode); the system preference applies instead. */
+        }
+        try {
+          const theme =
+            stored === 'light' || stored === 'dark'
+              ? stored
+              : window.matchMedia('(prefers-color-scheme: dark)').matches
+                ? 'dark'
+                : 'light';
+          document.documentElement.dataset.theme = theme;
+          // Marks that scripting is available, which reveals the theme switch.
+          document.documentElement.classList.add('js');
+        } catch {
+          document.documentElement.dataset.theme = 'light';
         }
       })();
     </script>
@@ -72,29 +85,45 @@ const meta = LOCALE_META[locale];
       <slot />
     </main>
     <SiteFooter locale={locale} />
-    <!-- Wires the theme button; mirrors the applied theme into its accessible name. -->
+    <!-- Wires the theme switch: applies, persists and announces the theme; follows the system
+         preference for as long as the visitor has not made a choice. -->
     <script is:inline>
       (function () {
         const button = document.querySelector('[data-theme-toggle]');
         if (!button) return;
-        const label = button.querySelector('[data-theme-toggle-label]');
-        function apply(dark, persist) {
-          document.documentElement.classList.toggle('dark', dark);
-          if (label) {
-            label.textContent = dark ? button.dataset.labelToLight : button.dataset.labelToDark;
+        const root = document.documentElement;
+        const query = window.matchMedia('(prefers-color-scheme: dark)');
+        function storedChoice() {
+          try {
+            return localStorage.getItem('zld-theme');
+          } catch {
+            return null;
           }
+        }
+        function apply(theme, persist) {
+          const next = theme === 'dark' ? 'dark' : 'light';
+          root.dataset.theme = next;
+          button.setAttribute(
+            'aria-label',
+            next === 'dark' ? button.dataset.labelToLight : button.dataset.labelToDark,
+          );
           if (persist) {
             try {
-              localStorage.setItem('zoldoria-theme', dark ? 'dark' : 'light');
+              localStorage.setItem('zld-theme', next);
             } catch {
-              /* Storage can be unavailable; the choice then lasts for the page only. */
+              /* Storage can be unavailable; the choice then lasts for this page only. */
             }
           }
         }
-        apply(document.documentElement.classList.contains('dark'), false);
+        apply(root.dataset.theme, false);
         button.addEventListener('click', function () {
-          apply(!document.documentElement.classList.contains('dark'), true);
+          apply(root.dataset.theme === 'dark' ? 'light' : 'dark', true);
         });
+        if (typeof query.addEventListener === 'function') {
+          query.addEventListener('change', function (event) {
+            if (!storedChoice()) apply(event.matches ? 'dark' : 'light', false);
+          });
+        }
       })();
     </script>
   </body>

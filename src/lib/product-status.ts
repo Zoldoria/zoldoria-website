@@ -26,3 +26,20 @@ export const PRODUCT_STATUS_RANK: Readonly<Record<ProductStatus, number>> = {
 export function isReleased(status: ProductStatus): boolean {
   return status === 'available';
 }
+
+/** Badge tones defined by the design system (`components/actions.md`, badge variants). */
+export const PRODUCT_STATUS_TONES = ['accent', 'info', 'success', 'neutral'] as const;
+
+export type StatusTone = (typeof PRODUCT_STATUS_TONES)[number];
+
+/**
+ * Visual tone of the lifecycle badge. The badge always shows the status word, so the tone
+ * only reinforces it: announced products are a highlight (accent), work in progress is
+ * informational, released products succeeded, discontinued ones are simply neutral.
+ */
+export const PRODUCT_STATUS_TONE: Readonly<Record<ProductStatus, StatusTone>> = {
+  'coming-soon': 'accent',
+  'in-development': 'info',
+  available: 'success',
+  discontinued: 'neutral',
+};

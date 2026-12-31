@@ -61,6 +61,13 @@ jobs:
       - name: Verify build output
         run: pnpm verify:dist
 
+      # axe-core runs in a real browser (same tool and versions as the design system's audit).
+      - name: Install browser for the accessibility audit
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Accessibility audit
+        run: pnpm test:a11y
+
       - name: Set up Pages
         if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v6

@@ -37,10 +37,16 @@
     "format:check": "prettier --check .",
     "test": "node --test \"src/**/*.test.ts\"",
     "check": "pnpm lint && pnpm typecheck && pnpm format:check && pnpm test",
-    "verify:dist": "node scripts/verify-dist.mjs"
+    "verify:dist": "node scripts/verify-dist.mjs",
+    "test:a11y": "node scripts/test-a11y.mjs",
+    "sync:design-system": "node scripts/sync-design-system.mjs"
   },
   "dependencies": {
     "@astrojs/sitemap": "3.7.8",
+    "@fontsource-variable/bricolage-grotesque": "6.0.2",
+    "@fontsource-variable/hanken-grotesk": "6.0.1",
+    "@fontsource-variable/jetbrains-mono": "6.0.1",
+    "@fontsource-variable/vazirmatn": "6.0.1",
     "@tailwindcss/vite": "4.3.5",
     "astro": "7.5.5",
     "tailwindcss": "4.3.5"
@@ -49,9 +55,11 @@
     "@astrojs/check": "0.9.12",
     "@eslint/js": "10.0.1",
     "@types/node": "26.6.12",
+    "axe-core": "4.14.1",
     "eslint": "10.17.0",
     "eslint-plugin-astro": "3.2.3",
     "eslint-plugin-jsx-a11y-x": "0.2.1",
+    "playwright": "1.57.0",
     "prettier": "3.10.3",
     "prettier-plugin-astro": "1.1.2",
     "typescript": "6.0.3",

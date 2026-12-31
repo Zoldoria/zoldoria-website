@@ -5,12 +5,14 @@
  * Checks, per language: every expected route exists, `<html lang dir>` is correct, each page
  * has a title, description, canonical URL and `hreflang` alternates, and every internal link
  * or asset URL is prefixed with the GitHub Pages base path and resolves to a built file.
- * Also checks the root redirect, the 404 page, the sitemap and robots.txt.
+ * Also checks the root redirect, the 404 page, the sitemap and robots.txt, the first-paint theme
+ * script and theme switch, bundled stylesheet assets, and that the output contains no reference
+ * to a private repository or access token.
  *
  * Usage: `pnpm build && pnpm verify:dist` (also run in CI).
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const DIST = join(ROOT, 'dist');
@@ -136,8 +138,65 @@ for (const { code, dir } of locales) {
       if (!resolved) fail(`${file}: broken ${attr}="${value}"`);
       else if (resolved.outsideBase) fail(`${file}: ${attr}="${value}" is missing the base path`);
     }
+
+    // Design-system theming: the theme is applied before the first paint (ahead of any stylesheet),
+    // the switch exists with an accessible name, and the skip link targets the main landmark.
+    const themeScript = html.indexOf("localStorage.getItem('zld-theme')");
+    const firstStyle = html.search(/<link[^>]+rel="stylesheet"|<style/);
+    if (themeScript < 0 || !html.includes('dataset.theme')) {
+      fail(`${file}: first-paint theme script is missing`);
+    } else if (firstStyle >= 0 && themeScript > firstStyle) {
+      fail(`${file}: theme script runs after the stylesheet (flash of the wrong theme)`);
+    }
+    if (!/<button[^>]*data-theme-toggle[^>]*aria-label="[^"]+"/.test(html)) {
+      fail(`${file}: theme switch is missing or has no accessible name`);
+    }
+    if (!html.includes('href="#main"') || !/<main[^>]*id="main"/.test(html)) {
+      fail(`${file}: skip link or <main id="main"> is missing`);
+    }
+    for (const landmark of ['<header', '<nav', '<footer', '<main']) {
+      if (!html.includes(landmark)) fail(`${file}: landmark ${landmark}> is missing`);
+    }
     ok(`${file}  (lang=${code} dir=${dir})`);
   }
+}
+
+// Assets referenced from stylesheets (fonts) must be bundled under the base path.
+const astroDir = join(DIST, '_astro');
+let cssAssets = 0;
+if (existsSync(astroDir)) {
+  for (const name of readdirSync(astroDir).filter((entry) => entry.endsWith('.css'))) {
+    const css = readFileSync(join(astroDir, name), 'utf8');
+    for (const [, , value] of css.matchAll(/url\((['"]?)([^'")]+)\1\)/g)) {
+      if (value.startsWith('data:')) continue;
+      const resolved = resolveDistFile(value, site);
+      cssAssets += 1;
+      if (!resolved) fail(`${name}: broken url(${value})`);
+      else if (resolved.outsideBase) fail(`${name}: url(${value}) is missing the base path`);
+    }
+  }
+}
+if (cssAssets === 0) fail('no stylesheet assets (fonts) were bundled');
+else ok(`${cssAssets} stylesheet asset references resolve under the base path`);
+
+// The public output must never point at private repositories or carry access tokens.
+const privatePattern =
+  /zoldoria-design|zoldoria-hq|raw\.githubusercontent\.com|[?&]token=[A-Za-z0-9]/;
+function scanForPrivateReferences(dir) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
+    const path = join(dir, entry.name);
+    if (entry.isDirectory()) scanForPrivateReferences(path);
+    else if (
+      /\.(html|css|js|svg|txt|xml|json)$/.test(entry.name) &&
+      privatePattern.test(readFileSync(path, 'utf8'))
+    ) {
+      fail(`${relative(DIST, path)} references a private repository or token`);
+    }
+  }
+}
+scanForPrivateReferences(DIST);
+if (!problems.some((problem) => /private repository/.test(problem))) {
+  ok('output contains no private repository references or access tokens');
 }
 
 // Root redirect page.

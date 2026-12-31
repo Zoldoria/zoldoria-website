@@ -33,6 +33,13 @@ export default defineConfig(
         console: 'readonly',
         URL: 'readonly',
         URLSearchParams: 'readonly',
+        // Browser globals used inside page.evaluate() callbacks in scripts/test-a11y.mjs.
+        window: 'readonly',
+        document: 'readonly',
+        localStorage: 'readonly',
+        location: 'readonly',
+        innerHeight: 'readonly',
+        getComputedStyle: 'readonly',
       },
     },
   },

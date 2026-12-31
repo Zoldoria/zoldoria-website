@@ -4,7 +4,7 @@ The official public website of the **Zoldoria** ecosystem: a static, multilingua
 
 - **Production URL:** https://zoldoria.github.io/zoldoria-website/
 - **Languages:** English (default, LTR) and Persian (RTL)
-- **Status:** technical foundation; visual identity will be integrated once the official design system is ready
+- **Status:** implemented with the official Zoldoria design system (`@zoldoria/design` 0.1.0); see [docs/design-system-integration.md](docs/design-system-integration.md)
 
 ## Purpose
 
@@ -31,7 +31,9 @@ All versions are pinned exactly in `package.json`; transitive versions are locke
 - **ESLint 10.17.0** — with `typescript-eslint`, `eslint-plugin-astro` and `eslint-plugin-jsx-a11y-x`.
 - **Prettier 3.10.3** — with `prettier-plugin-astro`.
 - **`@astrojs/sitemap` 3.7.8** — sitemap with `hreflang` alternates.
-- **Node.js test runner** (built in) — unit tests for routing, translations, products and tokens; no extra test dependency.
+- **`@fontsource-variable/*`** — the four official typefaces (Bricolage Grotesque, Hanken Grotesk, JetBrains Mono, Vazirmatn; SIL OFL 1.1), bundled at build time from public npm packages.
+- **Node.js test runner** (built in) — unit tests for routing, translations, products, design-token integrity and contrast; no extra test dependency.
+- **axe-core 4.14.1 + Playwright 1.57.0** (development only) — the accessibility audit of the production build.
 
 ## Prerequisites
 
@@ -61,10 +63,12 @@ pnpm install --frozen-lockfile
 - `pnpm typecheck` — `astro check`: types in `.ts` **and** `.astro` files.
 - `pnpm format` / `pnpm format:check` — Prettier write / check.
 - `pnpm test` — unit tests (Node.js test runner, TypeScript natively).
-- `pnpm verify:dist` — validates `dist/` after a build: every route exists per language, `lang`/`dir` are correct, all internal links and assets are under the base path and resolve, canonical and `hreflang` tags are present, the sitemap and `robots.txt` are complete.
+- `pnpm verify:dist` — validates `dist/` after a build: every route exists per language, `lang`/`dir` are correct, all internal links and assets are under the base path and resolve, canonical and `hreflang` tags are present, the sitemap and `robots.txt` are complete, the first-paint theme script precedes the stylesheet, the theme switch and skip link exist, bundled fonts resolve, and the output references no private repository or token.
+- `pnpm test:a11y` — after `pnpm build`: axe-core (WCAG 2.2 A/AA) on every page in both themes and languages at desktop, tablet and phone widths, a 320px reflow check, and the theme behavior in a real browser. Run `pnpm exec playwright install chromium` once.
 - `pnpm check` — `lint` + `typecheck` + `format:check` + `test`.
+- `pnpm sync:design-system <path-to-zoldoria-design> [--check]` — exports the official design tokens into `src/design-system/` (requires a checkout of the private design repository; never needed for building the site).
 
-CI runs the full gate on every pull request and on every push to `main` before deploying.
+CI runs the full gate — lint, typecheck, formatting, unit tests, build, `verify:dist` and the accessibility audit — on every pull request and on every push to `main` before deploying.
 
 ## GitHub Pages deployment
 
@@ -141,31 +145,39 @@ Products are JSON files in `src/content/products/` validated by the schema in `s
     │   └── products.ts            # sorting, URL gating, localized content
     ├── layouts/BaseLayout.astro   # HTML shell, skip link, header/footer, theme scripts
     ├── components/                # Head, SiteHeader, LanguageSwitcher, ThemeSwitcher,
-    │                              # SiteFooter, ProductCard, ProductStatusBadge
+    │                              # SiteFooter, ProductCard, ProductStatusBadge, ProductVisual,
+    │                              # SectionHeading, Icon
+    ├── design-system/             # GENERATED export of the official design system
+    │   ├── tokens.css             # --zld-* tokens, light + dark (do not edit)
+    │   ├── tailwind.css           # official Tailwind v4 mapping (do not edit)
+    │   ├── fonts.css              # @font-face rules for the official typefaces (do not edit)
+    │   ├── manifest.json          # package, version, source commit, file hashes
+    │   └── *.test.ts              # integrity and contrast guards
     ├── pages/
     │   ├── index.astro            # redirects / → /en/
     │   ├── 404.astro              # bilingual not-found page
     │   └── [lang]/                # one implementation per page, generated per locale
     └── styles/
-        ├── tokens.css             # TEMPORARY placeholder design tokens (replace later)
-        └── global.css             # Tailwind + token bridge + base styles
+        └── global.css             # Tailwind + design tokens + semantic component classes
 ```
 
 `*.test.ts` files sit next to the modules they test.
 
-## Design system integration strategy
+## Design system
 
-The official design system lives in `zoldoria-design` and is still being produced. Until it is ready, the site uses a deliberately neutral, isolated placeholder token layer:
+The site is implemented with the official Zoldoria design system. Its generated artifacts (tokens, the Tailwind mapping and the font-face rules) are exported into `src/design-system/` by `scripts/sync-design-system.mjs` and committed, so the public CI builds without any access to the private design repository or credentials:
 
-- `src/styles/tokens.css` holds every color, font, radius and spacing value as a CSS custom property, in light and dark themes.
-- `src/styles/global.css` maps those variables into Tailwind's theme (`@theme inline`) so components use semantic utilities (`bg-surface`, `text-fg-muted`, `border-border`, `text-link`), never raw palette colors or hardcoded values.
-- Components are structural and minimal on purpose; nothing that the design system will provide (buttons, inputs, brand artwork) has been designed here.
+- `src/design-system/tokens.css` declares every semantic token as a `--zld-*` custom property, light on `:root` and dark on `[data-theme="dark"]`, each with its own `color-scheme`. `src/design-system/manifest.json` records the design system version and the exact source commit.
+- Typefaces are bundled from the public `@fontsource-variable/*` packages (SIL OFL 1.1); no font binary is committed.
+- `src/styles/global.css` imports Tailwind and the generated files and defines the site's component classes (buttons, badges, cards, navigation, typography roles) from tokens only. Components never contain raw colors, font names or inline styles (`src/styles/no-raw-values.test.ts`).
+- The theme is `html[data-theme="light"|"dark"]`, applied before first paint from the stored choice (`localStorage.zld-theme`) or the system preference, switchable with the keyboard, and followed live while no choice is stored.
+- The brand mark, social preview image and product imagery are owner-dependent assets that do not exist yet; the site uses a neutral text wordmark and is prepared to adopt approved assets without restructuring.
 
-Integration therefore means replacing `tokens.css` with the official tokens and adjusting the `@theme` mapping — not rewriting components. Details, integration points and rules are in [`docs/design-system-integration.md`](docs/design-system-integration.md).
+Details, the distribution analysis, the update process and the full validation matrix are in [`docs/design-system-integration.md`](docs/design-system-integration.md).
 
 ## Testing
 
-Unit tests cover the pure modules (no browser, no framework): URL building under the base path, translation lookup, interpolation and fallback, dictionary parity between languages, Persian letter forms, product ordering and URL gating, schema validation of every product file, and WCAG contrast of the token layer. Rendered output is verified by `pnpm verify:dist` after each build.
+Unit tests cover the pure modules (no browser, no framework): URL building under the base path, translation lookup, interpolation and fallback, dictionary parity between languages, Persian letter forms, product ordering, status tones and URL gating, schema validation of every product file, integrity of the exported design system, WCAG contrast of every token pairing the site uses, and the absence of raw visual values in components. Rendered output is verified by `pnpm verify:dist` after each build and audited with axe-core by `pnpm test:a11y`.
 
 ## Git workflow
 

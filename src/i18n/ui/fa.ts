@@ -94,6 +94,7 @@ export const fa: Dictionary = {
       title: '{name} — Zoldoria',
     },
     features_title: 'ویژگی‌ها',
+    details_title: 'جزئیات',
     status_label: 'وضعیت',
     category_label: 'دسته',
     unreleased_note:
