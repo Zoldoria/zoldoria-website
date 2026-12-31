@@ -1,7 +1,9 @@
 ---
 /**
- * Site header: brand link, primary navigation, language switcher and theme switcher.
- * Works without JavaScript; on narrow screens the navigation wraps below the brand row.
+ * Site header: the wordmark, the primary navigation, the language switcher and the theme switch
+ * in the design system's top bar (`bg.topbar`, 56px minimum). On phones the navigation moves to
+ * its own scrollable row; from the md breakpoint it sits inline and the bar becomes sticky.
+ * Works without JavaScript.
  */
 import { LOCALES, type Locale } from '../i18n/config.ts';
 import { localizePath, type RouteRef } from '../i18n/routing.ts';
@@ -42,21 +44,20 @@ function currentFor(id: string): 'page' | 'location' | undefined {
 }
 ---
 
-<header class="border-b border-border bg-surface">
-  <div class="container-page flex flex-wrap items-center gap-x-6 gap-y-3 py-4">
-    <a href={links[0].href} class="font-semibold text-fg no-underline">
+<header class="site-header">
+  <div class="container-page flex flex-wrap items-center gap-x-3">
+    <a href={links[0].href} class="wordmark">
       {t('site.name')}
     </a>
 
-    <nav aria-label={t('nav.primary_label')} class="order-3 w-full sm:order-2 sm:w-auto sm:flex-1">
-      <ul class="flex list-none flex-wrap gap-x-5 gap-y-2 p-0">
+    <nav
+      aria-label={t('nav.primary_label')}
+      class="order-3 -mx-4 mt-1 w-full overflow-x-auto md:order-2 md:mx-0 md:mt-0 md:w-auto md:flex-1 md:overflow-visible"
+    >
+      <ul class="flex list-none gap-1 px-4 pb-2 md:px-0 md:pb-0">
         {links.map((link) => (
           <li>
-            <a
-              href={link.href}
-              aria-current={currentFor(link.id)}
-              class="inline-block py-1 text-fg no-underline hover:underline"
-            >
+            <a href={link.href} aria-current={currentFor(link.id)} class="nav-link">
               {link.label}
             </a>
           </li>
@@ -64,7 +65,7 @@ function currentFor(id: string): 'page' | 'location' | undefined {
       </ul>
     </nav>
 
-    <div class="ms-auto flex items-center gap-4 sm:order-3">
+    <div class="ms-auto flex items-center gap-2 md:order-3">
       <LanguageSwitcher locale={locale} route={route} availableLocales={availableLocales} />
       <ThemeSwitcher locale={locale} />
     </div>

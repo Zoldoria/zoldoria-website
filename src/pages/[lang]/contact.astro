@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import Icon from '../../components/Icon.astro';
 import { LOCALES, assertLocale } from '../../i18n/config.ts';
 import type { RouteRef } from '../../i18n/routing.ts';
 import { useTranslations } from '../../i18n/translate.ts';
@@ -20,26 +21,39 @@ const route: RouteRef = { route: 'contact' };
   description={t('contact.meta.description')}
   route={route}
 >
-  <div class="container-page py-14">
-    <h1 class="text-3xl sm:text-4xl">{t('contact.title')}</h1>
-    <p class="mt-5 max-w-2xl text-lg text-fg-muted">{t('contact.intro')}</p>
+  <div class="section">
+    <div class="container-page flex flex-col gap-6">
+      <header class="flex flex-col gap-3 max-w-prose">
+        <h1>{t('contact.title')}</h1>
+        <p class="t-body-lg t-muted">{t('contact.intro')}</p>
+      </header>
 
-    <dl class="mt-12 grid max-w-2xl gap-8">
-      <div>
-        <dt class="text-xl font-semibold">{t('contact.github_title')}</dt>
-        <dd class="mt-2 text-fg-muted">
-          <p>{t('contact.github_text')}</p>
-          <p class="mt-2">
-            <a href={SITE.githubOrganization}>{t('footer.github')}</a>
-          </p>
-        </dd>
-      </div>
-      <div>
-        <dt class="text-xl font-semibold">{t('contact.products_title')}</dt>
-        <dd class="mt-2 text-fg-muted">{t('contact.products_text')}</dd>
-      </div>
-    </dl>
+      <div class="grid gap-6 md:grid-cols-2">
+        <section class="card" aria-labelledby="github-heading">
+          <h2 id="github-heading" class="t-heading-4">
+            {t('contact.github_title')}
+          </h2>
+          <p class="t-body-sm t-muted">{t('contact.github_text')}</p>
+          <div>
+            <a class="btn btn-secondary" href={SITE.githubOrganization}>
+              {t('footer.github')}
+              <Icon name="arrow-up-right" />
+            </a>
+          </div>
+        </section>
 
-    <p class="mt-12 max-w-2xl text-sm text-fg-muted">{t('contact.more_text')}</p>
+        <section class="card" aria-labelledby="support-heading">
+          <h2 id="support-heading" class="t-heading-4">
+            {t('contact.products_title')}
+          </h2>
+          <p class="t-body-sm t-muted">{t('contact.products_text')}</p>
+        </section>
+      </div>
+
+      <div class="alert max-w-prose">
+        <Icon name="info" />
+        <p class="alert__body">{t('contact.more_text')}</p>
+      </div>
+    </div>
   </div>
 </BaseLayout>

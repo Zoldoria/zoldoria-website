@@ -1,0 +1,19 @@
+---
+/**
+ * Section heading: one `h2` with an optional lead paragraph, in the design system's heading and
+ * body roles. `id` is referenced by the section's `aria-labelledby` so each region is named.
+ * Headings keep their structural level; the role never skips a level for styling.
+ */
+interface Props {
+  id: string;
+  title: string;
+  description?: string;
+}
+
+const { id, title, description } = Astro.props;
+---
+
+<div class="flex flex-col gap-2">
+  <h2 id={id}>{title}</h2>
+  {description && <p class="t-body-lg t-muted max-w-prose">{description}</p>}
+</div>

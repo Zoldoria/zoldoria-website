@@ -1,0 +1,42 @@
+---
+/**
+ * Product imagery area. Shows the product's illustration when its content provides one
+ * (`image` in the product JSON, served from `public/images/products/`). Otherwise it renders a
+ * neutral lockup panel on the rail surface (wordmark + product name) that approved product
+ * artwork can later replace without restructuring the page.
+ */
+import { assetUrl } from '../i18n/routing.ts';
+import { SITE } from '../config/site.ts';
+import { getLocalizedContent, type Product } from '../lib/products.ts';
+import type { Locale } from '../i18n/config.ts';
+
+interface Props {
+  product: Product;
+  locale: Locale;
+}
+
+const { product, locale } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const { content } = getLocalizedContent(product.data.content, locale);
+const productName = content.name.replace(/^Zoldoria\s+/, '') || content.name;
+const image = product.data.image
+  ? assetUrl(base, `images/products/${product.data.image}`)
+  : undefined;
+---
+
+{image ? (
+  <img
+    src={image}
+    alt=""
+    width={1200}
+    height={675}
+    loading="lazy"
+    decoding="async"
+    class="h-auto w-full rounded-lg border border-line"
+  />
+) : (
+  <div class="product-visual" aria-hidden="true">
+    <span class="wordmark text-on-rail">{SITE.name}</span>
+    <span class="t-body-lg text-on-rail-muted">{productName}</span>
+  </div>
+)}

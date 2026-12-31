@@ -1,7 +1,9 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Icon from '../../../components/Icon.astro';
 import ProductStatusBadge from '../../../components/ProductStatusBadge.astro';
+import ProductVisual from '../../../components/ProductVisual.astro';
 import { LOCALES, LOCALE_META, assertLocale } from '../../../i18n/config.ts';
 import { localizePath, type RouteRef } from '../../../i18n/routing.ts';
 import { useTranslations } from '../../../i18n/translate.ts';
@@ -30,6 +32,7 @@ const contentLocale = fallbackFrom ?? locale;
 const productUrl = getProductUrl(product);
 const categories = dictionaries[locale].category as Record<string, string>;
 const categoryLabel = categories[product.data.category] ?? product.data.category;
+const productsHref = localizePath(base, locale, { route: 'products' });
 ---
 
 <BaseLayout
@@ -38,52 +41,84 @@ const categoryLabel = categories[product.data.category] ?? product.data.category
   description={content.shortDescription}
   route={route}
 >
-  <article class="container-page py-14" lang={LOCALE_META[contentLocale].htmlLang}>
-    <a href={localizePath(base, locale, { route: 'products' })} class="text-sm">
-      {t('product.back_to_products')}
-    </a>
-
-    <header class="mt-6 flex flex-wrap items-center gap-4">
-      <h1 class="text-3xl sm:text-4xl">{content.name}</h1>
-      <ProductStatusBadge status={product.data.status} locale={locale} />
-    </header>
-
-    {fallbackFrom && (
-      <p class="mt-4 rounded-sm border border-border-strong p-3 text-sm" role="status">
-        {t('product.translation_fallback_notice')}
-      </p>
-    )}
-
-    <p class="mt-3 text-sm uppercase tracking-wide text-fg-muted">
-      {t('product.category_label')}: {categoryLabel}
-    </p>
-
-    <p class="mt-6 text-lg">{content.shortDescription}</p>
-    <p class="mt-4 max-w-2xl text-fg-muted">{content.fullDescription}</p>
-
-    {!isReleased(product.data.status) && (
-      <p class="mt-6 rounded-sm border border-border-strong p-3 text-sm" role="note">
-        {t('product.unreleased_note')}
-      </p>
-    )}
-
-    <section class="mt-10" aria-labelledby="features-heading">
-      <h2 id="features-heading" class="text-2xl">
-        {t('product.features_title')}
-      </h2>
-      <ul class="mt-4 grid max-w-2xl list-disc gap-2 ms-6 sm:grid-cols-2">
-        {content.features.map((feature) => (
-          <li>{feature}</li>
-        ))}
-      </ul>
-    </section>
-
-    {productUrl && (
-      <p class="mt-10">
-        <a class="cta" href={productUrl}>
-          {t('product.visit', { name: content.name })}
+  <article class="section" lang={LOCALE_META[contentLocale].htmlLang}>
+    <div class="container-page flex flex-col gap-6">
+      <div>
+        <a href={productsHref} class="nav-link -ms-2.5">
+          <Icon name="chevron-left" class="icon rtl:rotate-180" />
+          {t('product.back_to_products')}
         </a>
-      </p>
-    )}
+      </div>
+
+      <ProductVisual product={product} locale={locale} />
+
+      <header class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-3">
+          <h1>{content.name}</h1>
+          <ProductStatusBadge status={product.data.status} locale={locale} />
+        </div>
+        <p class="t-body-lg max-w-prose">{content.shortDescription}</p>
+      </header>
+
+      {fallbackFrom && (
+        <div class="alert" role="status">
+          <Icon name="info" />
+          <p class="alert__body">{t('product.translation_fallback_notice')}</p>
+        </div>
+      )}
+
+      <div class="grid gap-6 lg:grid-cols-12">
+        <div class="flex flex-col gap-6 lg:col-span-8">
+          <div class="prose">
+            <p>{content.fullDescription}</p>
+          </div>
+
+          {!isReleased(product.data.status) && (
+            <div class="alert" role="note">
+              <Icon name="info" />
+              <p class="alert__body">{t('product.unreleased_note')}</p>
+            </div>
+          )}
+
+          <section aria-labelledby="features-heading" class="flex flex-col gap-4">
+            <h2 id="features-heading">{t('product.features_title')}</h2>
+            <ul class="feature-list">
+              {content.features.map((feature) => (
+                <li>
+                  <Icon name="check" />
+                  <span>{feature}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+
+        <aside class="lg:col-span-4" aria-labelledby="details-heading">
+          <div class="card lg:sticky lg:top-6">
+            <h2 id="details-heading" class="t-title">
+              {t('product.details_title')}
+            </h2>
+            <dl class="m-0 flex flex-col gap-4">
+              <div class="flex flex-col gap-1">
+                <dt class="t-caption t-muted">{t('product.status_label')}</dt>
+                <dd class="m-0">
+                  <ProductStatusBadge status={product.data.status} locale={locale} />
+                </dd>
+              </div>
+              <div class="flex flex-col gap-1">
+                <dt class="t-caption t-muted">{t('product.category_label')}</dt>
+                <dd class="m-0">{categoryLabel}</dd>
+              </div>
+            </dl>
+            {productUrl && (
+              <a class="btn btn-primary" href={productUrl}>
+                {t('product.visit', { name: content.name })}
+                <Icon name="arrow-up-right" />
+              </a>
+            )}
+          </div>
+        </aside>
+      </div>
+    </div>
   </article>
 </BaseLayout>
