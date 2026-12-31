@@ -1,0 +1,89 @@
+---
+/**
+ * Page metadata: title, description, canonical URL, `hreflang` alternates and social tags.
+ * Every URL is derived from the page's `RouteRef`, so canonical and alternate links always
+ * respect the GitHub Pages base path.
+ */
+import { DEFAULT_LOCALE, LOCALES, LOCALE_META, type Locale } from '../i18n/config.ts';
+import {
+  absoluteUrl,
+  alternatePaths,
+  assetUrl,
+  localizePath,
+  type RouteRef,
+} from '../i18n/routing.ts';
+import { useTranslations } from '../i18n/translate.ts';
+import { SITE } from '../config/site.ts';
+
+interface Props {
+  locale: Locale;
+  title: string;
+  description: string;
+  route: RouteRef;
+  /** Locales this page exists in. Defaults to all; drives `hreflang` and the switcher. */
+  availableLocales?: readonly Locale[];
+  /** Emit `noindex` and skip canonical/alternates (error pages). */
+  noindex?: boolean;
+}
+
+const {
+  locale,
+  title,
+  description,
+  route,
+  availableLocales = LOCALES,
+  noindex = false,
+} = Astro.props;
+const t = useTranslations(locale);
+const base = import.meta.env.BASE_URL;
+const origin = Astro.site ?? new URL(SITE.url);
+const alternates = alternatePaths(base, route, availableLocales);
+const canonical = absoluteUrl(origin, localizePath(base, locale, route));
+// `x-default` points at the default language, or the first language the page exists in.
+const xDefaultLocale = availableLocales.includes(DEFAULT_LOCALE)
+  ? DEFAULT_LOCALE
+  : availableLocales[0];
+const xDefault = alternates.find((alternate) => alternate.locale === xDefaultLocale);
+const otherLocales = availableLocales.filter((code) => code !== locale);
+const faviconUrl = assetUrl(base, 'favicon.svg');
+const sitemapUrl = assetUrl(base, 'sitemap-index.xml');
+---
+
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title>
+<meta name="description" content={description} />
+<meta name="generator" content={Astro.generator} />
+<link rel="icon" type="image/svg+xml" href={faviconUrl} />
+<link rel="sitemap" href={sitemapUrl} />
+
+{noindex ? (
+  <meta name="robots" content="noindex" />
+) : (
+  <>
+    <link rel="canonical" href={canonical} />
+    {alternates.map((alternate) => (
+      <link
+        rel="alternate"
+        hreflang={LOCALE_META[alternate.locale].htmlLang}
+        href={absoluteUrl(origin, alternate.path)}
+      />
+    ))}
+    {xDefault && (
+      <link rel="alternate" hreflang="x-default" href={absoluteUrl(origin, xDefault.path)} />
+    )}
+  </>
+)}
+
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={t('site.name')} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonical} />
+<meta property="og:locale" content={LOCALE_META[locale].openGraphLocale} />
+{otherLocales.map((code) => (
+  <meta property="og:alternate_locale" content={LOCALE_META[code].openGraphLocale} />
+))}
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />

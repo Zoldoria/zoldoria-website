@@ -1,0 +1,89 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductStatusBadge from '../../../components/ProductStatusBadge.astro';
+import { LOCALES, LOCALE_META, assertLocale } from '../../../i18n/config.ts';
+import { localizePath, type RouteRef } from '../../../i18n/routing.ts';
+import { useTranslations } from '../../../i18n/translate.ts';
+import { dictionaries } from '../../../i18n/ui/index.ts';
+import { getLocalizedContent, getProductUrl, type Product } from '../../../lib/products.ts';
+import { isReleased } from '../../../lib/product-status.ts';
+
+/** One page per product and locale. Every product exists in every language by schema. */
+export async function getStaticPaths() {
+  const products = await getCollection('products');
+  return products.flatMap((product) =>
+    LOCALES.map((lang) => ({
+      params: { lang, slug: product.id },
+      props: { locale: lang, product },
+    })),
+  );
+}
+
+const locale = assertLocale(Astro.props.locale);
+const product: Product = Astro.props.product;
+const t = useTranslations(locale);
+const base = import.meta.env.BASE_URL;
+const route: RouteRef = { route: 'product', slug: product.id };
+const { content, fallbackFrom } = getLocalizedContent(product.data.content, locale);
+const contentLocale = fallbackFrom ?? locale;
+const productUrl = getProductUrl(product);
+const categories = dictionaries[locale].category as Record<string, string>;
+const categoryLabel = categories[product.data.category] ?? product.data.category;
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('product.meta.title', { name: content.name })}
+  description={content.shortDescription}
+  route={route}
+>
+  <article class="container-page py-14" lang={LOCALE_META[contentLocale].htmlLang}>
+    <a href={localizePath(base, locale, { route: 'products' })} class="text-sm">
+      {t('product.back_to_products')}
+    </a>
+
+    <header class="mt-6 flex flex-wrap items-center gap-4">
+      <h1 class="text-3xl sm:text-4xl">{content.name}</h1>
+      <ProductStatusBadge status={product.data.status} locale={locale} />
+    </header>
+
+    {fallbackFrom && (
+      <p class="mt-4 rounded-sm border border-border-strong p-3 text-sm" role="status">
+        {t('product.translation_fallback_notice')}
+      </p>
+    )}
+
+    <p class="mt-3 text-sm uppercase tracking-wide text-fg-muted">
+      {t('product.category_label')}: {categoryLabel}
+    </p>
+
+    <p class="mt-6 text-lg">{content.shortDescription}</p>
+    <p class="mt-4 max-w-2xl text-fg-muted">{content.fullDescription}</p>
+
+    {!isReleased(product.data.status) && (
+      <p class="mt-6 rounded-sm border border-border-strong p-3 text-sm" role="note">
+        {t('product.unreleased_note')}
+      </p>
+    )}
+
+    <section class="mt-10" aria-labelledby="features-heading">
+      <h2 id="features-heading" class="text-2xl">
+        {t('product.features_title')}
+      </h2>
+      <ul class="mt-4 grid max-w-2xl list-disc gap-2 ms-6 sm:grid-cols-2">
+        {content.features.map((feature) => (
+          <li>{feature}</li>
+        ))}
+      </ul>
+    </section>
+
+    {productUrl && (
+      <p class="mt-10">
+        <a class="cta" href={productUrl}>
+          {t('product.visit', { name: content.name })}
+        </a>
+      </p>
+    )}
+  </article>
+</BaseLayout>

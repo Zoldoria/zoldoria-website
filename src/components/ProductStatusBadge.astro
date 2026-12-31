@@ -1,0 +1,21 @@
+---
+/**
+ * Lifecycle badge. The visible text is the localized status; `data-status` lets the design
+ * system attach color semantics later without touching markup.
+ */
+import type { Locale } from '../i18n/config.ts';
+import { useTranslations } from '../i18n/translate.ts';
+import type { ProductStatus } from '../lib/product-status.ts';
+
+interface Props {
+  status: ProductStatus;
+  locale: Locale;
+}
+
+const { status, locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<span class="status-badge" data-status={status}>
+  {t(`status.${status}`)}
+</span>

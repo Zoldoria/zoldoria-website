@@ -1,0 +1,13 @@
+---
+/**
+ * Site root. Every language lives under its own prefix, so `/` immediately redirects to the
+ * default locale. In the static build Astro emits a redirect page for this route.
+ */
+import { DEFAULT_LOCALE } from '../i18n/config.ts';
+import { localizePath, type RouteRef } from '../i18n/routing.ts';
+
+const home: RouteRef = { route: 'home' };
+const target = localizePath(import.meta.env.BASE_URL, DEFAULT_LOCALE, home);
+
+return Astro.redirect(target, 302);
+---

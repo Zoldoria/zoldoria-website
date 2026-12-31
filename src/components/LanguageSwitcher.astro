@@ -1,0 +1,42 @@
+---
+/**
+ * Language switcher. Shows the same page in every language it exists in, so switching never
+ * loses the visitor's place. The current language is plain text; other languages are links
+ * carrying `hreflang`/`lang` so assistive technology pronounces them correctly.
+ */
+import { LOCALES, LOCALE_META, type Locale } from '../i18n/config.ts';
+import { localizePath, type RouteRef } from '../i18n/routing.ts';
+import { useTranslations } from '../i18n/translate.ts';
+
+interface Props {
+  locale: Locale;
+  route: RouteRef;
+  availableLocales?: readonly Locale[];
+}
+
+const { locale, route, availableLocales = LOCALES } = Astro.props;
+const t = useTranslations(locale);
+const base = import.meta.env.BASE_URL;
+---
+
+<nav aria-label={t('lang.switcher_label')} class="text-sm">
+  <ul class="flex list-none gap-3 p-0">
+    {availableLocales.map((code) => (
+      <li>
+        {code === locale ? (
+          <span lang={LOCALE_META[code].htmlLang} aria-current="true" class="font-semibold text-fg">
+            {LOCALE_META[code].nativeName}
+          </span>
+        ) : (
+          <a
+            href={localizePath(base, code, route)}
+            hreflang={LOCALE_META[code].htmlLang}
+            lang={LOCALE_META[code].htmlLang}
+          >
+            {LOCALE_META[code].nativeName}
+          </a>
+        )}
+      </li>
+    ))}
+  </ul>
+</nav>

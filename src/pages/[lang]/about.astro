@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, assertLocale } from '../../i18n/config.ts';
+import type { RouteRef } from '../../i18n/routing.ts';
+import { useTranslations } from '../../i18n/translate.ts';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang }, props: { locale: lang } }));
+}
+
+const locale = assertLocale(Astro.props.locale);
+const t = useTranslations(locale);
+const route: RouteRef = { route: 'about' };
+const principleIds = [
+  'real_task',
+  'privacy',
+  'reliable',
+  'accessible',
+  'consistent',
+  'incremental',
+] as const;
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('about.meta.title')}
+  description={t('about.meta.description')}
+  route={route}
+>
+  <div class="container-page py-14">
+    <h1 class="text-3xl sm:text-4xl">{t('about.title')}</h1>
+    <p class="mt-5 max-w-2xl text-lg text-fg-muted">{t('about.intro')}</p>
+
+    <section class="mt-12 max-w-2xl" aria-labelledby="vision-heading">
+      <h2 id="vision-heading" class="text-2xl">
+        {t('about.vision_title')}
+      </h2>
+      <p class="mt-3">{t('about.vision')}</p>
+    </section>
+
+    <section class="mt-12 max-w-2xl" aria-labelledby="ecosystem-heading">
+      <h2 id="ecosystem-heading" class="text-2xl">
+        {t('about.ecosystem_title')}
+      </h2>
+      <p class="mt-3">{t('about.ecosystem')}</p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="principles-heading">
+      <h2 id="principles-heading" class="text-2xl">
+        {t('about.principles_title')}
+      </h2>
+      <dl class="mt-6 grid gap-6 sm:grid-cols-2">
+        {principleIds.map((id) => (
+          <div>
+            <dt class="font-semibold">{t(`about.principles.items.${id}.title`)}</dt>
+            <dd class="mt-1 text-fg-muted">{t(`about.principles.items.${id}.text`)}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LOCALES, assertLocale } from '../../i18n/config.ts';
+import type { RouteRef } from '../../i18n/routing.ts';
+import { useTranslations } from '../../i18n/translate.ts';
+import { SITE } from '../../config/site.ts';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang }, props: { locale: lang } }));
+}
+
+const locale = assertLocale(Astro.props.locale);
+const t = useTranslations(locale);
+const route: RouteRef = { route: 'contact' };
+---
+
+<BaseLayout
+  locale={locale}
+  title={t('contact.meta.title')}
+  description={t('contact.meta.description')}
+  route={route}
+>
+  <div class="container-page py-14">
+    <h1 class="text-3xl sm:text-4xl">{t('contact.title')}</h1>
+    <p class="mt-5 max-w-2xl text-lg text-fg-muted">{t('contact.intro')}</p>
+
+    <dl class="mt-12 grid max-w-2xl gap-8">
+      <div>
+        <dt class="text-xl font-semibold">{t('contact.github_title')}</dt>
+        <dd class="mt-2 text-fg-muted">
+          <p>{t('contact.github_text')}</p>
+          <p class="mt-2">
+            <a href={SITE.githubOrganization}>{t('footer.github')}</a>
+          </p>
+        </dd>
+      </div>
+      <div>
+        <dt class="text-xl font-semibold">{t('contact.products_title')}</dt>
+        <dd class="mt-2 text-fg-muted">{t('contact.products_text')}</dd>
+      </div>
+    </dl>
+
+    <p class="mt-12 max-w-2xl text-sm text-fg-muted">{t('contact.more_text')}</p>
+  </div>
+</BaseLayout>
